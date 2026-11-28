@@ -1,0 +1,144 @@
+
+.create-assessment-page {
+  min-height: 100vh;
+  background: #f5f7fb;
+  color: #18243b;
+}
+
+.create-header {
+  height: 70px;
+  background: white;
+  border-bottom: 1px solid #e7ebf2;
+  padding: 0 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.create-header button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: #52617a;
+  cursor: pointer;
+}
+
+.create-header span {
+  font-weight: 800;
+  color: #2456ba;
+  font-size: 21px;
+}
+
+.create-content {
+  max-width: 760px;
+  margin: 45px auto;
+  padding: 0 20px;
+}
+
+.create-heading {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  margin-bottom: 28px;
+  color: #2456ba;
+}
+
+.create-heading h1 {
+  color: #18243b;
+  margin: 0 0 7px;
+  font-size: 27px;
+}
+
+.create-heading p {
+  color: #8290a5;
+  margin: 0;
+}
+
+.create-form {
+  background: white;
+  border: 1px solid #e8edf5;
+  padding: 32px;
+  border-radius: 15px;
+}
+
+.create-form h2 {
+  margin: 0 0 25px;
+  font-size: 19px;
+}
+
+.create-form label {
+  display: block;
+  margin: 20px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.create-form input,
+.create-form textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce3ef;
+  border-radius: 9px;
+  font: inherit;
+  outline: none;
+  background: white;
+}
+
+.create-form input:focus,
+.create-form textarea:focus {
+  border-color: #3266d6;
+  box-shadow: 0 0 0 3px #3266d615;
+}
+
+.create-date-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.create-note {
+  margin-top: 25px;
+  padding: 13px;
+  background: #eff4ff;
+  color: #49628e;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.create-error {
+  background: #fff0ee;
+  color: #b42318;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 18px;
+}
+
+.create-submit {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  background: #2456ba;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create-submit:disabled {
+  opacity: 0.6;
+}
+
+@media(max-width: 600px) {
+  .create-date-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .create-form {
+    padding: 22px;
+  }
+}

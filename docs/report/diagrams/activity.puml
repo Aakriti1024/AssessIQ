@@ -1,0 +1,58 @@
+@startuml AssessIQ_Activity
+skinparam shadowing false
+skinparam ActivityBackgroundColor White
+skinparam ActivityBorderColor Black
+
+|Student|
+start
+:Login with org ID, email, password;
+
+|System|
+:Validate credentials and issue JWT;
+
+|Student|
+:Open dashboard;
+:Select published assessment;
+
+|System|
+if (Already SUBMITTED?) then (yes)
+  :Block retake;
+  stop
+else (no)
+endif
+
+if (IN_PROGRESS attempt exists?) then (yes)
+  :Resume attempt;
+else (no)
+  :Create ExamAttempt (IN_PROGRESS);
+endif
+
+repeat
+  :Select next adaptive question;
+  note right
+    Correct -> increase difficulty
+    Wrong -> decrease difficulty
+    Exclude already delivered questions
+  end note
+  :Shuffle options and show timer;
+
+  |Student|
+  :Select option and submit answer;
+
+  |System|
+  :Save StudentAnswer;
+  :Record AdaptiveQuestionDelivery;
+  if (Previous answer correct?) then (yes)
+    :Increase target difficulty;
+  else (no)
+    :Decrease target difficulty;
+  endif
+repeat while (More questions AND timer active\nAND not finished?) is (yes)
+->no;
+
+:Calculate score;
+:Mark attempt SUBMITTED;
+:Show score and detailed review;
+stop
+
+@enduml

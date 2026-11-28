@@ -1,0 +1,109 @@
+@startuml AssessIQ_ER
+skinparam linetype ortho
+skinparam shadowing false
+hide circle
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+}
+
+entity organizations {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(150)
+  slug : VARCHAR(100) <<UNIQUE>>
+  created_at
+  updated_at
+}
+
+entity users {
+  * id : BIGINT <<PK>>
+  --
+  * organization_id : BIGINT <<FK>>
+  full_name
+  email
+  password_hash
+  role : ENUM
+  approval_status : ENUM
+  is_active
+}
+
+entity questions {
+  * id : BIGINT <<PK>>
+  --
+  * organization_id : BIGINT <<FK>>
+  * created_by : BIGINT <<FK>>
+  question_text
+  difficulty : ENUM
+  marks
+}
+
+entity question_options {
+  * id : BIGINT <<PK>>
+  --
+  * question_id : BIGINT <<FK>>
+  option_text
+  is_correct
+}
+
+entity assessments {
+  * id : BIGINT <<PK>>
+  --
+  * organization_id : BIGINT <<FK>>
+  * created_by : BIGINT <<FK>>
+  title
+  duration_minutes
+  total_marks
+  status : ENUM
+}
+
+entity assessment_questions {
+  * id : BIGINT <<PK>>
+  --
+  * assessment_id : BIGINT <<FK>>
+  * question_id : BIGINT <<FK>>
+  question_order
+}
+
+entity exam_attempts {
+  * id : BIGINT <<PK>>
+  --
+  * assessment_id : BIGINT <<FK>>
+  * student_id : BIGINT <<FK>>
+  status
+  score
+}
+
+entity student_answers {
+  * id : BIGINT <<PK>>
+  --
+  * attempt_id : BIGINT <<FK>>
+  * question_id : BIGINT <<FK>>
+  * selected_option_id : BIGINT <<FK>>
+}
+
+entity adaptive_question_deliveries {
+  * id : BIGINT <<PK>>
+  --
+  * attempt_id : BIGINT <<FK>>
+  * question_id : BIGINT <<FK>>
+  delivery_order
+}
+
+organizations ||--o{ users
+organizations ||--o{ questions
+organizations ||--o{ assessments
+users ||--o{ questions
+users ||--o{ assessments
+questions ||--o{ question_options
+assessments ||--o{ assessment_questions
+questions ||--o{ assessment_questions
+users ||--o{ exam_attempts
+assessments ||--o{ exam_attempts
+exam_attempts ||--o{ student_answers
+exam_attempts ||--o{ adaptive_question_deliveries
+questions ||--o{ student_answers
+question_options ||--o{ student_answers
+questions ||--o{ adaptive_question_deliveries
+
+@enduml

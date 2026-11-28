@@ -1,0 +1,45 @@
+@startuml AssessIQ_Project_Structure
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultTextAlignment center
+skinparam BackgroundColor White
+skinparam ArrowColor #333333
+
+title AssessIQ Project Structure
+
+package "Frontend (React + Vite)" as FE {
+  [auth\nLogin / Signup] as Auth
+  [admin\nDashboard / Approvals] as Admin
+  [teacher\nQuestion Bank / Assessments / Analytics] as Teacher
+  [student\nQuizzes / Exam / Results] as Student
+  [api + auth helpers\nJWT + API calls] as Helpers
+}
+
+package "Backend (Spring Boot)\ncom.assessiq" as BE {
+  [controller\nREST APIs] as Controller
+  [service\nBusiness Logic] as Service
+  [repository\nJPA Access] as Repository
+  [entity\nDB Tables] as Entity
+  [dto\nRequest / Response] as DTO
+  [security\nJWT Filter / Token] as Security
+  [config\nSecurity / CORS / Exceptions] as Config
+}
+
+database "MySQL\nFlyway Migrations" as DB
+
+Auth --> Helpers
+Admin --> Helpers
+Teacher --> Helpers
+Student --> Helpers
+
+Helpers -down-> Controller : /api + JWT
+Controller --> Service
+Controller --> DTO
+Service --> Repository
+Service --> Entity
+Repository --> Entity
+Repository -down-> DB
+Security --> Controller
+Config --> Security
+
+@enduml

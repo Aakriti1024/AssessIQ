@@ -1,0 +1,7 @@
+ALTER TABLE users
+    ADD COLUMN approval_status ENUM('PENDING', 'APPROVED', 'REJECTED')
+        NOT NULL DEFAULT 'APPROVED';
+
+UPDATE users
+SET approval_status = 'APPROVED'
+WHERE role IN ('ADMIN', 'TEACHER', 'STUDENT');

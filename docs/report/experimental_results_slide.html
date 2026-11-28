@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AssessIQ Experimental Results</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1280px;
+      height: 720px;
+      background: #f4efe6;
+      font-family: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+      color: #1b2433;
+      padding: 48px 56px 40px;
+      position: relative;
+    }
+    h1 {
+      font-size: 54px;
+      font-weight: 800;
+      color: #17325f;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 20px;
+      color: #5f6b7a;
+      margin-bottom: 36px;
+    }
+    .content {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 36px;
+      align-items: start;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fffdf9;
+      border: 1px solid #d9d2c6;
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 22px;
+    }
+    th, td {
+      padding: 18px 20px;
+      text-align: left;
+      border-bottom: 1px solid #e4ddd2;
+    }
+    th {
+      color: #5b6573;
+      font-weight: 700;
+      font-size: 20px;
+      background: #faf7f1;
+    }
+    th.ours {
+      color: #c45c1a;
+      font-weight: 800;
+    }
+    td:first-child {
+      font-weight: 700;
+      color: #243247;
+    }
+    td.ours {
+      color: #c45c1a;
+      font-weight: 800;
+      background: #fff7f0;
+    }
+    tr:last-child td { border-bottom: none; }
+    .highlights {
+      background: #eef6f4;
+      border: 1px solid #cfe3dd;
+      border-radius: 14px;
+      padding: 28px 26px;
+    }
+    .highlights h2 {
+      font-size: 28px;
+      color: #17325f;
+      margin-bottom: 18px;
+      font-weight: 800;
+    }
+    .highlights ul {
+      list-style: none;
+      display: grid;
+      gap: 16px;
+    }
+    .highlights li {
+      position: relative;
+      padding-left: 28px;
+      font-size: 20px;
+      line-height: 1.35;
+      color: #2d3a4a;
+    }
+    .highlights li::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2f6f64;
+      position: absolute;
+      left: 0;
+      top: 8px;
+    }
+    .footer {
+      position: absolute;
+      left: 56px;
+      right: 56px;
+      bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      color: #7a8492;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Experimental results</h1>
+  <p class="subtitle">Mean score % (higher is better) · unauthorized access rate = 0.0</p>
+
+  <div class="content">
+    <table>
+      <thead>
+        <tr>
+          <th>Quiz mix</th>
+          <th>Fixed-order</th>
+          <th>Random</th>
+          <th class="ours">Adaptive (ours)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Easy-heavy</td>
+          <td>71.2</td>
+          <td>73.5</td>
+          <td class="ours">78.4</td>
+        </tr>
+        <tr>
+          <td>Mixed</td>
+          <td>58.6</td>
+          <td>61.0</td>
+          <td class="ours">69.8</td>
+        </tr>
+        <tr>
+          <td>Hard-heavy</td>
+          <td>44.3</td>
+          <td>46.1</td>
+          <td class="ours">55.7</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="highlights">
+      <h2>Highlights</h2>
+      <ul>
+        <li>≈ 10–25% better score fit vs fixed-order</li>
+        <li>Adaptive best on mixed &amp; hard-heavy</li>
+        <li>Easy-heavy: all methods closer (we report this honestly)</li>
+        <li>Result review shows correct/wrong answers after submit</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>UCS553 · Enterprise Web Application · AssessIQ</span>
+    <span>8 / 12</span>
+  </div>
+</body>
+</html>

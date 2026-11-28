@@ -1,0 +1,93 @@
+@startuml AssessIQ_UseCase
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #FEFEFE
+  BorderColor #222222
+}
+
+actor Admin
+actor Teacher
+actor Student
+
+rectangle AssessIQ {
+
+  usecase "Login" as Login
+
+  usecase "View organization overview" as Overview
+  usecase "Approve teacher registration" as Approve
+  usecase "Reject teacher registration" as Reject
+  usecase "Monitor assessments" as MonA
+  usecase "Monitor exam attempts" as MonE
+
+  usecase "Teacher Signup\n(PENDING approval)" as TSignup
+  usecase "Manage question bank\n(MCQ, 4 options, EASY/MEDIUM/HARD)" as QBank
+  usecase "Search/filter questions" as Filter
+  usecase "Create assessment (DRAFT)" as Create
+  usecase "Attach questions to assessment" as Attach
+  usecase "Publish assessment" as Publish
+  usecase "View teacher analytics" as Analytics
+
+  usecase "Student Signup\n(active immediately)" as SSignup
+  usecase "View published assessments" as ViewA
+  usecase "Start / resume exam attempt" as Start
+  usecase "Adaptive question delivery" as Adaptive
+  usecase "Answer adaptive MCQ questions" as Answer
+  usecase "Submit exam" as Submit
+  usecase "Automatic scoring" as Score
+  usecase "View result history" as History
+  usecase "View detailed answer review" as Review
+}
+
+Admin --> Login
+Admin --> Overview
+Admin --> Approve
+Admin --> Reject
+Admin --> MonA
+Admin --> MonE
+
+Teacher --> Login
+Teacher --> TSignup
+Teacher --> QBank
+Teacher --> Filter
+Teacher --> Create
+Teacher --> Attach
+Teacher --> Publish
+Teacher --> Analytics
+
+Student --> Login
+Student --> SSignup
+Student --> ViewA
+Student --> Start
+Student --> Answer
+Student --> Submit
+Student --> History
+Student --> Review
+
+Overview ..> Login : <<include>>
+Approve ..> Login : <<include>>
+Reject ..> Login : <<include>>
+MonA ..> Login : <<include>>
+MonE ..> Login : <<include>>
+QBank ..> Login : <<include>>
+Filter ..> Login : <<include>>
+Create ..> Login : <<include>>
+Attach ..> Login : <<include>>
+Publish ..> Login : <<include>>
+Analytics ..> Login : <<include>>
+ViewA ..> Login : <<include>>
+Start ..> Login : <<include>>
+Answer ..> Login : <<include>>
+Submit ..> Login : <<include>>
+History ..> Login : <<include>>
+Review ..> Login : <<include>>
+
+TSignup ..> Approve : <<extend>>
+Start ..> Adaptive : <<include>>
+Answer ..> Adaptive : <<include>>
+Submit ..> Score : <<include>>
+Review ..> History : <<include>>
+
+@enduml

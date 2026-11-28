@@ -1,0 +1,991 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{gray},
+  breaklines=true,
+  frame=single,
+  tabsize=2,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=0.2em,
+  xrightmargin=0.2em,
+  language=Java
+}
+
+\onehalfspacing
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+
+% Placeholder box when a figure file is not yet uploaded
+\newcommand{\figureplaceholder}[1]{%
+  \fbox{\parbox{0.88\textwidth}{\centering\vspace{2.2cm}\textit{#1}\vspace{2.2cm}}}%
+}
+
+\begin{document}
+
+% ===================== COVER =====================
+\begin{titlepage}
+\centering
+{\LARGE\bfseries UCS553: Enterprise Web Application\par}
+\vspace{0.25cm}
+{\large Mini Project Report\par}
+\vspace{1.0cm}
+{\LARGE\bfseries AssessIQ\par}
+\vspace{0.2cm}
+{\large Adaptive Online Assessment Platform\par}
+\vspace{1.0cm}
+{\large Under the Guidance of\par}
+\vspace{0.25cm}
+{\large Dr.\ Chinu\par}
+{\large Assistant Professor\par}
+{\large Thapar Institute of Engineering and Technology\par}
+\vspace{1.1cm}
+{\large Submitted By:\par}
+\vspace{0.35cm}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Roll Number} & \textbf{Student Name} \\
+\hline
+1024030388 & Inder \\
+\hline
+1024030390 & Aakriti \\
+\hline
+1024030391 & Shruti \\
+\hline
+\end{tabular}
+\vspace{1.1cm}
+
+{\large Computer Science and Engineering Department\par}
+{\large Thapar Institute of Engineering and Technology, Patiala\par}
+\vspace{0.55cm}
+{\large In Partial Fulfilment of the Requirements for the Degree of\par}
+{\large Bachelor of Engineering in Computer Engineering\par}
+\vspace{0.55cm}
+{\large Thapar Institute of Engineering and Technology, Patiala\par}
+\vspace{0.4cm}
+{\large November 2026\par}
+\end{titlepage}
+
+% ===================== FRONT MATTER =====================
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+AssessIQ is a full-stack online assessment platform built for academic and training organizations. The system provides separate dashboards for admin, teacher and student users. Teachers can create a question bank of multiple-choice questions, prepare assessments, attach questions and publish them for students. Students can attempt adaptive examinations in which the difficulty of the next question depends on whether the previous answer was correct or wrong. After submission, the platform calculates scores automatically and shows a detailed review of correct and incorrect answers.
+
+The admin module allows monitoring of users, assessments and recent attempts. Teacher accounts created through signup remain pending until approved by the admin. The application is developed using React for the frontend and Spring Boot with MySQL for the backend. JWT authentication and role-based access control are used to keep the system secure. Overall, AssessIQ covers the complete assessment cycle from quiz creation to result analysis in a practical and usable form.
+
+% ========================================================
+\chapter{Introduction}
+
+\section{Introduction to the Project}
+Online examinations have become an important part of education and skill evaluation. Many existing systems only offer fixed question papers and limited feedback. They also give less control over who can create assessments and how results are reviewed. AssessIQ was developed to provide a cleaner and more complete solution for organization-based online testing.
+
+The platform supports three roles. Teachers manage questions and assessments. Students take adaptive quizzes and view detailed results. The admin manages users and approves teacher registration requests. The system is designed as a multi-tenant application, so data belonging to one organization remains separate from another.
+
+\section{Problem Statement}
+Traditional online quiz systems generally face these problems:
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+    \item Same question set for every student, with no change based on performance
+    \item Weak or incomplete feedback after submission
+    \item No proper approval process for teacher accounts
+    \item Difficulty in managing users and assessments across organizations
+    \item Limited analytics for teachers to understand student performance
+\end{itemize}
+AssessIQ is designed to reduce these problems by combining adaptive question delivery, automatic scoring, detailed answer review, teacher analytics and admin-controlled teacher approval.
+
+\section{Objectives of the Project}
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+    \item To build a secure web-based assessment system with admin, teacher and student roles
+    \item To allow teachers to create MCQ questions, prepare assessments and publish them
+    \item To conduct adaptive examinations where difficulty changes after each answer
+    \item To calculate marks automatically and show correct as well as wrong answers
+    \item To provide teacher analytics for attempts, averages and score distribution
+    \item To allow admin to approve teacher signup requests and monitor organization activity
+\end{enumerate}
+
+\section{Scope of the Project}
+\textbf{Included:} authentication and signup, admin dashboard, teacher question bank, assessment creation and publishing, adaptive student exam flow, result history, answer review, teacher analytics, JWT-based security and organization-level data separation.
+
+\textbf{Not included:} live video proctoring, payment gateway, AI question generation, and a native mobile application. The current version supports MCQ questions only, though the website is responsive for laptop and phone browsers.
+
+% ========================================================
+\chapter{System Design}
+
+\section{System Architecture}
+AssessIQ uses a three-tier architecture:
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+    \item \textbf{Presentation layer:} React single-page application for admin, teacher and student dashboards
+    \item \textbf{Application layer:} Spring Boot backend exposing REST APIs and containing business logic in service classes
+    \item \textbf{Data layer:} MySQL database whose schema is managed using Flyway migrations
+\end{itemize}
+
+The frontend communicates with the backend through the \texttt{/api} path. In development, Vite proxies these requests to the Spring Boot server running on port 8080. After login, every protected request carries a JWT token so that the backend can identify the user and role.
+
+\begin{figure}[H]
+\centering
+\figureplaceholder{Insert System Architecture Diagram here\\(React $\rightarrow$ Spring Boot REST APIs $\rightarrow$ MySQL)}
+\caption{Three-tier system architecture of AssessIQ}
+\label{fig:architecture}
+\end{figure}
+
+\section{Use Case Diagram}
+The main actors and use cases of AssessIQ are summarized below.
+
+\begin{table}[H]
+\centering
+\caption{Actors and major use cases}
+\label{tab:usecases}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Actor} & \textbf{Use Cases} \\
+\hline
+Admin & Login; view organization overview; approve/reject teacher registration; monitor assessments and exam attempts \\
+\hline
+Teacher & Signup (PENDING); login; manage question bank; search/filter questions; create DRAFT assessment; attach questions; publish assessment; view analytics \\
+\hline
+Student & Signup (active); login; view published assessments; start/resume exam; answer adaptive MCQs; submit exam; view result history and answer review \\
+\hline
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Important relationships:}
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+    \item Protected actions \texttt{<<include>>} Login
+    \item Teacher Signup depends on Admin Approve Teacher
+    \item Start Exam \texttt{<<include>>} Adaptive Question Delivery
+    \item Submit Exam \texttt{<<include>>} Automatic Scoring
+    \item View Result \texttt{<<include>>} Answer Review
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/usecase.png}{%
+  \includegraphics[width=0.95\textwidth]{figures/usecase.png}%
+}{%
+  \figureplaceholder{Insert UML Use Case Diagram here\\(Actors: Admin, Teacher, Student; System: AssessIQ)}%
+}
+\caption{UML Use Case Diagram of AssessIQ}
+\label{fig:usecase}
+\end{figure}
+
+\section{Class Diagram}
+Important backend entities are Organization, User, Assessment, Question, QuestionOption, AssessmentQuestion, ExamAttempt, StudentAnswer and AdaptiveQuestionDelivery. A user belongs to one organization and has a role of ADMIN, TEACHER or STUDENT. An assessment contains many questions through the \texttt{assessment\_questions} mapping. An exam attempt stores one student's try at an assessment, while \texttt{student\_answers} stores selected options. Adaptive deliveries track which questions were given during the attempt.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/class.png}{%
+  \includegraphics[width=0.95\textwidth]{figures/class.png}%
+}{%
+  \figureplaceholder{Insert UML Class Diagram here\\(Organization, User, Question, Assessment, ExamAttempt and related entities)}%
+}
+\caption{UML Class Diagram of AssessIQ backend domain model}
+\label{fig:class}
+\end{figure}
+
+\section{Activity Diagram}
+Student adaptive examination flow:
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+    \item Student logs in and opens the dashboard
+    \item Student selects a published assessment and starts it
+    \item System creates a new attempt or resumes an in-progress attempt
+    \item Next question is selected using adaptive difficulty logic
+    \item Student submits an answer and receives the next question
+    \item Exam ends on completion, manual finish, or timer expiry
+    \item System calculates score and shows detailed answer review
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/activity.png}{%
+  \includegraphics[width=0.92\textwidth]{figures/activity.png}%
+}{%
+  \figureplaceholder{Insert UML Activity Diagram here\\(Student adaptive exam workflow with decision nodes)}%
+}
+\caption{Student Adaptive Examination Activity Diagram}
+\label{fig:activity}
+\end{figure}
+
+\section{Database Design / ER Diagram}
+AssessIQ uses nine main tables. Foreign keys maintain relationships between tables. Unique constraints prevent duplicate emails within an organization and prevent the same question from being delivered twice in one attempt.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/er.png}{%
+  \includegraphics[width=0.95\textwidth]{figures/er.png}%
+}{%
+  \figureplaceholder{Insert Entity--Relationship Diagram here\\(organizations, users, questions, assessments, attempts, answers)}%
+}
+\caption{Entity--Relationship Diagram of AssessIQ}
+\label{fig:er}
+\end{figure}
+
+\subsection{Database Schema Tables}
+The following tables describe field names, data types and constraints used in the MySQL schema.
+
+\begin{table}[H]
+\centering
+\caption{organizations table}
+\label{tab:organizations}
+\begin{tabular}{|l|l|p{6.8cm}|}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Constraints / Description} \\
+\hline
+id & BIGINT & Primary Key, Auto Increment \\
+\hline
+name & VARCHAR(150) & NOT NULL \\
+\hline
+slug & VARCHAR(100) & NOT NULL, UNIQUE \\
+\hline
+created\_at & TIMESTAMP & Default CURRENT\_TIMESTAMP \\
+\hline
+updated\_at & TIMESTAMP & Auto update on modification \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{users table}
+\label{tab:users}
+\begin{tabular}{|l|l|p{6.8cm}|}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Constraints / Description} \\
+\hline
+id & BIGINT & Primary Key, Auto Increment \\
+\hline
+organization\_id & BIGINT & FK $\rightarrow$ organizations(id), NOT NULL \\
+\hline
+full\_name & VARCHAR(150) & NOT NULL \\
+\hline
+email & VARCHAR(255) & NOT NULL \\
+\hline
+password\_hash & VARCHAR(255) & NOT NULL (BCrypt hash) \\
+\hline
+role & ENUM & ADMIN / TEACHER / STUDENT \\
+\hline
+approval\_status & ENUM & PENDING / APPROVED / REJECTED \\
+\hline
+is\_active & BOOLEAN & Default TRUE \\
+\hline
+created\_at & TIMESTAMP & Default CURRENT\_TIMESTAMP \\
+\hline
+updated\_at & TIMESTAMP & Auto update on modification \\
+\hline
+\end{tabular}
+\end{table}
+\noindent\textit{Constraint:} UNIQUE(\texttt{organization\_id}, \texttt{email})
+
+\begin{table}[H]
+\centering
+\caption{questions table}
+\label{tab:questions}
+\begin{tabular}{|l|l|p{6.8cm}|}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Constraints / Description} \\
+\hline
+id & BIGINT & Primary Key, Auto Increment \\
+\hline
+organization\_id & BIGINT & FK $\rightarrow$ organizations(id) \\
+\hline
+created\_by & BIGINT & FK $\rightarrow$ users(id) \\
+\hline
+question\_text & TEXT & NOT NULL \\
+\hline
+difficulty & ENUM & EASY / MEDIUM / HARD \\
+\hline
+marks & INT & NOT NULL, CHECK (marks $>$ 0) \\
+\hline
+created\_at & TIMESTAMP & Default CURRENT\_TIMESTAMP \\
+\hline
+updated\_at & TIMESTAMP & Auto update on modification \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{question\_options table}
+\label{tab:question-options}
+\begin{tabular}{|l|l|p{6.8cm}|}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Constraints / Description} \\
+\hline
+id & BIGINT & Primary Key, Auto Increment \\
+\hline
+question\_id & BIGINT & FK $\rightarrow$ questions(id), ON DELETE CASCADE \\
+\hline
+option\_text & TEXT & NOT NULL \\
+\hline
+is\_correct & BOOLEAN & Default FALSE \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{assessments table}
+\label{tab:assessments}
+\begin{tabular}{|l|l|p{6.8cm}|}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Constraints / Description} \\
+\hline
+id & BIGINT & Primary Key, Auto Increment \\
+\hline
+organization\_id & BIGINT & FK $\rightarrow$ organizations(id) \\
+\hline
+created\_by & BIGINT & FK $\rightarrow$ users(id) \\
+\hline
+title & VARCHAR(200) & NOT NULL \\
+\hline
+description & TEXT & Optional description \\
+\hline
+duration\_minutes & INT & NOT NULL, CHECK ($>$ 0) \\
+\hline
+total\_marks & INT & Default 0, CHECK ($\geq$ 0) \\
+\hline
+status & ENUM & DRAFT / PUBLISHED / CLOSED \\
+\hline
+start\_time & DATETIME & Optional \\
+\hline
+end\_time & DATETIME & Optional; must be after start\_time \\
+\hline
+created\_at & TIMESTAMP & Default CURRENT\_TIMESTAMP \\
+\hline
+updated\_at & TIMESTAMP & Auto update on modification \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{assessment\_questions table}
+\label{tab:assessment-questions}
+\begin{tabular}{|l|l|p{6.8cm}|}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Constraints / Description} \\
+\hline
+id & BIGINT & Primary Key, Auto Increment \\
+\hline
+assessment\_id & BIGINT & FK $\rightarrow$ assessments(id), CASCADE \\
+\hline
+question\_id & BIGINT & FK $\rightarrow$ questions(id) \\
+\hline
+question\_order & INT & NOT NULL, CHECK ($>$ 0) \\
+\hline
+created\_at & TIMESTAMP & Default CURRENT\_TIMESTAMP \\
+\hline
+\end{tabular}
+\end{table}
+\noindent\textit{Constraints:} UNIQUE(\texttt{assessment\_id}, \texttt{question\_id}); UNIQUE(\texttt{assessment\_id}, \texttt{question\_order})
+
+\begin{table}[H]
+\centering
+\caption{exam\_attempts table}
+\label{tab:exam-attempts}
+\begin{tabular}{|l|l|p{6.8cm}|}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Constraints / Description} \\
+\hline
+id & BIGINT & Primary Key, Auto Increment \\
+\hline
+assessment\_id & BIGINT & FK $\rightarrow$ assessments(id) \\
+\hline
+student\_id & BIGINT & FK $\rightarrow$ users(id) \\
+\hline
+status & VARCHAR(20) & IN\_PROGRESS / SUBMITTED \\
+\hline
+started\_at & TIMESTAMP & Default CURRENT\_TIMESTAMP \\
+\hline
+submitted\_at & TIMESTAMP & NULL until submission \\
+\hline
+score & INT & NULL or $\geq$ 0 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{student\_answers table}
+\label{tab:student-answers}
+\begin{tabular}{|l|l|p{6.8cm}|}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Constraints / Description} \\
+\hline
+id & BIGINT & Primary Key, Auto Increment \\
+\hline
+attempt\_id & BIGINT & FK $\rightarrow$ exam\_attempts(id) \\
+\hline
+question\_id & BIGINT & FK $\rightarrow$ questions(id) \\
+\hline
+selected\_option\_id & BIGINT & FK $\rightarrow$ question\_options(id) \\
+\hline
+answered\_at & TIMESTAMP & Default CURRENT\_TIMESTAMP \\
+\hline
+\end{tabular}
+\end{table}
+\noindent\textit{Constraint:} UNIQUE(\texttt{attempt\_id}, \texttt{question\_id})
+
+\begin{table}[H]
+\centering
+\caption{adaptive\_question\_deliveries table}
+\label{tab:adaptive-deliveries}
+\begin{tabular}{|l|l|p{6.8cm}|}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Constraints / Description} \\
+\hline
+id & BIGINT & Primary Key, Auto Increment \\
+\hline
+attempt\_id & BIGINT & FK $\rightarrow$ exam\_attempts(id) \\
+\hline
+question\_id & BIGINT & FK $\rightarrow$ questions(id) \\
+\hline
+delivery\_order & INT & Order of delivery in the attempt \\
+\hline
+delivered\_at & DATETIME & Time when question was shown \\
+\hline
+answered\_at & DATETIME & NULL until answered \\
+\hline
+\end{tabular}
+\end{table}
+\noindent\textit{Constraints:} UNIQUE(\texttt{attempt\_id}, \texttt{question\_id}); UNIQUE(\texttt{attempt\_id}, \texttt{delivery\_order})
+
+\begin{table}[H]
+\centering
+\caption{Important database constraints and purpose}
+\label{tab:constraints}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Constraint} & \textbf{Purpose} \\
+\hline
+UNIQUE(organization\_id, email) & Same email cannot register twice in one organization \\
+\hline
+UNIQUE(attempt\_id, question\_id) in deliveries & Same question cannot be delivered twice in one attempt \\
+\hline
+Assessment status = PUBLISHED & Only published assessments are visible to students \\
+\hline
+Attempt status = SUBMITTED & Retake of the same assessment is blocked \\
+\hline
+Teacher approval\_status = APPROVED & Teacher can log in only after admin approval \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Module Description}
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+    \item \textbf{Authentication module:} login, signup, JWT creation and role-based routing
+    \item \textbf{Admin module:} organization overview and teacher approval actions
+    \item \textbf{Teacher module:} question bank, assessment creation, attach/publish flow and analytics
+    \item \textbf{Student module:} available quizzes, adaptive exam, timer, submission and result review
+\end{itemize}
+
+% ========================================================
+\chapter{Implementation}
+
+\section{Technologies and Tools Used}
+\begin{table}[H]
+\centering
+\caption{Technologies and tools used in AssessIQ}
+\label{tab:tech}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Layer} & \textbf{Technology / Tool and Purpose} \\
+\hline
+Frontend & React builds admin, teacher and student dashboards. Vite supports fast development builds. React Router handles navigation. Recharts is used for analytics charts. \\
+\hline
+Backend & Java 21 with Spring Boot. Spring Security manages authentication/authorization. Spring Data JPA simplifies database access. \\
+\hline
+Database & MySQL stores users, questions, assessments, attempts and results. Flyway applies versioned SQL migrations. \\
+\hline
+Security & JWT tokens are issued after login. Passwords are stored using BCrypt hashing. \\
+\hline
+Tools & Maven for backend builds, npm for frontend packages, VS Code for development. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Project Structure / Package Structure}
+\begin{table}[H]
+\centering
+\caption{Backend package structure}
+\label{tab:structure}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Package / Layer} & \textbf{Responsibility} \\
+\hline
+\texttt{controller} & REST endpoints for auth, admin, teacher and student APIs \\
+\hline
+\texttt{service} & Business logic: adaptive selection, scoring, analytics, approval \\
+\hline
+\texttt{repository} & Spring Data JPA interfaces for database access \\
+\hline
+\texttt{entity} & JPA entities mapped to MySQL tables \\
+\hline
+\texttt{dto} & Request and response data transfer objects \\
+\hline
+\texttt{security} & JWT filter and token generation/validation \\
+\hline
+\texttt{config} & Security configuration, CORS and exception handling \\
+\hline
+\end{tabularx}
+\end{table}
+
+\noindent The frontend is split into auth, admin, teacher and student pages, with shared API and authentication helper files. The backend root package is \texttt{com.assessiq}.
+
+\section{Description of Classes and Interfaces}
+\begin{table}[H]
+\centering
+\caption{Important classes and their responsibilities}
+\label{tab:classes}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Class / Service} & \textbf{Responsibility} \\
+\hline
+AuthService / JwtService & Register, login, JWT generation and validation \\
+\hline
+QuestionService / AssessmentService & Question bank and assessment create/attach/publish \\
+\hline
+AdaptiveQuestionSelectionService & Selects next exam question by difficulty \\
+\hline
+ExamSubmissionService / StudentResultService & Scoring and detailed answer review \\
+\hline
+TeacherAnalyticsService & Attempt counts, averages and score lists \\
+\hline
+AdminService & Organization overview and teacher approve/reject \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Implementation of Major Modules}
+\textbf{Authentication:} Students can register and log in immediately. Teachers register with pending approval status and remain inactive until the admin approves them. Login returns a JWT containing user id, role and organization id.
+
+\textbf{Assessment management:} A teacher first creates questions with four options and one correct answer. Then an assessment is created in DRAFT state. Questions are attached in order, total marks are calculated on publish, and only published assessments become visible to students.
+
+\textbf{Adaptive exam:} After each answer, the system increases difficulty on a correct response and decreases it on a wrong response. It then selects an undelivered question matching the target difficulty. Option order is shuffled. After final submission, retakes are blocked.
+
+\textbf{Scoring and review:} On submit, the system checks each saved answer against the correct option and adds question marks for correct responses. The result page shows score, percentage, correct count, wrong count and a question-wise review.
+
+\section{Exception Handling}
+AssessIQ handles errors in a simple and consistent way so that the frontend can show clear messages to the user. Invalid input is checked using annotations such as \texttt{@NotBlank} and \texttt{@Email}. Business rule failures are returned as HTTP responses with a status code and a short message.
+
+\subsection{Types of Errors Handled}
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+    \item \textbf{Validation errors:} missing or invalid fields in login, signup or form requests
+    \item \textbf{Authentication errors:} wrong password, missing JWT token, or expired token
+    \item \textbf{Authorization errors:} user tries to open a page or API not allowed for their role
+    \item \textbf{Business rule errors:} duplicate registration, unapproved teacher login, retake after submit
+\end{itemize}
+
+\subsection{How Errors Are Returned}
+A global handler class \texttt{ApiExceptionHandler} converts exceptions into JSON responses of the form:
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+    \item \texttt{status} -- HTTP status code
+    \item \texttt{message} -- short explanation for the user or developer
+\end{itemize}
+For validation failures, the first field error message is returned with status 400. For business failures, services throw \texttt{ResponseStatusException} with the correct status such as 401, 403 or 409.
+
+\subsection{Common Exception Scenarios}
+\begin{table}[H]
+\centering
+\caption{Exception handling scenarios in AssessIQ}
+\label{tab:exceptions}
+\begin{tabularx}{\textwidth}{|p{4.2cm}|c|X|}
+\hline
+\textbf{Scenario} & \textbf{Status} & \textbf{Handling} \\
+\hline
+Missing/invalid form fields & 400 & Bean validation returns field error message \\
+\hline
+Invalid login credentials & 401 & Login rejected; JWT is not issued \\
+\hline
+Missing or invalid JWT & 401 & Protected API request is rejected \\
+\hline
+Unapproved teacher login & 403 & Teacher remains inactive until admin approval \\
+\hline
+Student opens another student's result & 403 & Ownership check blocks the request \\
+\hline
+Wrong role accessing admin/teacher page & 403 & Role-based security blocks access \\
+\hline
+Duplicate email in same organization & 409 & Registration rejected due to unique constraint \\
+\hline
+Retake after exam submitted & 409 & New attempt is not allowed \\
+\hline
+Assessment / attempt not found & 404 & Clear not-found message is returned \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Benefit of This Approach}
+This style of exception handling keeps the backend code clean. Each service focuses on business rules, while the global handler formats the error response. As a result, users receive understandable messages for common problems such as wrong password, pending teacher approval, or attempting a quiz again after submission.
+
+\section{Collection Framework Usage}
+Java collections are used throughout the backend:
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+    \item \textbf{List:} stores assessments, questions and option sets returned by APIs
+    \item \textbf{Set:} tracks already answered or already delivered question ids during an attempt
+    \item \textbf{Map:} prepares analytics summaries and question-wise result review responses
+\end{itemize}
+
+\section{Database Connectivity}
+Spring Boot connects to MySQL using datasource properties. Credentials and JWT secret are taken from environment variables (\texttt{DB\_USERNAME}, \texttt{DB\_PASSWORD}, \texttt{JWT\_SECRET}). JPA repositories provide CRUD methods, while Flyway applies versioned SQL migrations so that the schema stays consistent across runs.
+
+\section{Important Code Snippets}
+This section presents the core backend snippets that implement security, adaptive delivery, scoring, result review and teacher approval in AssessIQ.
+
+\subsection{JWT Token Generation}
+After successful login, \texttt{JwtService} creates a signed JWT containing the user id, organization id and role. These claims are later used for authorization on protected APIs.
+
+\begin{lstlisting}[caption={JWT token generation in JwtService},label={lst:jwt-gen}]
+public String generateToken(User user) {
+    Date now = new Date();
+    return Jwts.builder()
+            .subject(user.getId().toString())
+            .claim("organizationId",
+                    user.getOrganization().getId())
+            .claim("role", user.getRole().name())
+            .issuedAt(now)
+            .expiration(new Date(
+                    now.getTime() + EXPIRATION_TIME))
+            .signWith(signingKey)
+            .compact();
+}
+\end{lstlisting}
+
+\subsection{JWT Authentication Filter}
+Every protected request must include an \texttt{Authorization: Bearer <token>} header. The filter validates the token, loads the user, checks active status, organization and role, then places authentication into the Spring Security context.
+
+\begin{lstlisting}[caption={JWT authentication filter},label={lst:jwt-filter}]
+String header = request.getHeader("Authorization");
+if (header != null && header.startsWith("Bearer ")) {
+    String token = header.substring(7);
+    Claims claims = jwtService.validateToken(token);
+    Long userId = Long.valueOf(claims.getSubject());
+    User user = userRepository.findById(userId).orElse(null);
+
+    if (user != null
+            && Boolean.TRUE.equals(user.getActive())
+            && user.getOrganization().getId().equals(
+                claims.get("organizationId", Long.class))
+            && user.getRole().name().equals(
+                claims.get("role", String.class))) {
+        var authorities = List.of(
+            new SimpleGrantedAuthority(
+                "ROLE_" + user.getRole().name()));
+        var authentication =
+            new UsernamePasswordAuthenticationToken(
+                user.getId(), null, authorities);
+        SecurityContextHolder.getContext()
+            .setAuthentication(authentication);
+    }
+}
+\end{lstlisting}
+
+\subsection{Adaptive Difficulty Calculation}
+Difficulty moves one step based on the previous answer. Correct answers increase difficulty; wrong answers decrease it. Boundaries stay within EASY, MEDIUM and HARD.
+
+\begin{lstlisting}[caption={Adaptive difficulty calculation},label={lst:adaptive-diff}]
+public Question.Difficulty calculateNextDifficulty(
+        Question.Difficulty currentDifficulty,
+        boolean isCorrect) {
+    if (currentDifficulty == null) {
+        return Question.Difficulty.MEDIUM;
+    }
+    switch (currentDifficulty) {
+        case EASY:
+            return isCorrect
+                    ? Question.Difficulty.MEDIUM
+                    : Question.Difficulty.EASY;
+        case MEDIUM:
+            return isCorrect
+                    ? Question.Difficulty.HARD
+                    : Question.Difficulty.EASY;
+        case HARD:
+            return isCorrect
+                    ? Question.Difficulty.HARD
+                    : Question.Difficulty.MEDIUM;
+        default:
+            return Question.Difficulty.MEDIUM;
+    }
+}
+\end{lstlisting}
+
+\subsection{Adaptive Next-Question Selection}
+The selection service excludes already answered and already delivered questions, computes the target difficulty from the last answer, then picks a matching undelivered question (with fallback if none match).
+
+\begin{lstlisting}[caption={Adaptive next-question selection},label={lst:adaptive-select}]
+Set<Long> answeredQuestionIds = answers.stream()
+        .map(a -> a.getQuestion().getId())
+        .collect(Collectors.toSet());
+Set<Long> deliveredQuestionIds = deliveries.stream()
+        .map(d -> d.getQuestion().getId())
+        .collect(Collectors.toSet());
+
+List<Question> remainingQuestions = assessmentQuestions.stream()
+        .map(AssessmentQuestion::getQuestion)
+        .filter(q -> !answeredQuestionIds.contains(q.getId()))
+        .filter(q -> !deliveredQuestionIds.contains(q.getId()))
+        .collect(Collectors.toList());
+
+Question.Difficulty targetDifficulty =
+        adaptiveQuestionService.calculateNextDifficulty(
+                previousQuestion.getDifficulty(), isCorrect);
+
+Optional<Question> matchingQuestion = remainingQuestions.stream()
+        .filter(q -> q.getDifficulty() == targetDifficulty)
+        .findFirst();
+Question selectedQuestion = matchingQuestion
+        .orElse(remainingQuestions.get(0));
+\end{lstlisting}
+
+\subsection{Exam Submission and Automatic Scoring}
+On submit, the system verifies ownership and attempt status, compares each saved answer with the correct option, adds question marks for correct responses, then marks the attempt as SUBMITTED.
+
+\begin{lstlisting}[caption={Exam submission and score calculation},label={lst:submit}]
+int totalScore = 0;
+for (AssessmentQuestion assessmentQuestion : questions) {
+    Question question = assessmentQuestion.getQuestion();
+    for (StudentAnswer answer : answers) {
+        if (answer.getQuestion().getId()
+                .equals(question.getId())) {
+            if (Boolean.TRUE.equals(
+                    answer.getSelectedOption().getCorrect())) {
+                totalScore += question.getMarks();
+            }
+            break;
+        }
+    }
+}
+attempt.setScore(totalScore);
+attempt.setStatus(ExamAttempt.Status.SUBMITTED);
+attempt.setSubmittedAt(LocalDateTime.now());
+\end{lstlisting}
+
+\subsection{Result Review with Correct and Wrong Answers}
+The result service builds a question-wise review. Each question is marked CORRECT, WRONG or UNANSWERED, and the response includes score, percentage, counts and option details for student feedback.
+
+\begin{lstlisting}[caption={Result review status calculation},label={lst:result}]
+boolean isCorrect = selectedOption != null
+        && Boolean.TRUE.equals(selectedOption.getCorrect());
+
+String status;
+if (answer == null) {
+    status = "UNANSWERED";
+    unansweredCount++;
+} else if (isCorrect) {
+    status = "CORRECT";
+    correctCount++;
+} else {
+    status = "WRONG";
+    wrongCount++;
+}
+\end{lstlisting}
+
+\subsection{Admin Teacher Approval}
+Admin approval updates the teacher \texttt{approvalStatus} and \texttt{isActive} flags. Only after APPROVED status can the teacher log in successfully.
+
+\begin{lstlisting}[caption={Admin teacher approve/reject logic},label={lst:admin}]
+teacher.setApprovalStatus(status);   // APPROVED or REJECTED
+teacher.setActive(active);           // true if approved
+userRepository.save(teacher);
+
+response.put("message",
+    status == User.ApprovalStatus.APPROVED
+        ? "Teacher approved successfully"
+        : "Teacher request rejected");
+response.put("approvalStatus",
+    teacher.getApprovalStatus().name());
+\end{lstlisting}
+
+\noindent These snippets together cover the complete assessment cycle: secure login, adaptive delivery, scoring, detailed review and admin-controlled teacher activation.
+
+% ========================================================
+\chapter{Results and Screenshots}
+
+\section{Main Application Screen}
+The login page is the entry point of the application. The user enters organization ID, email and password. After successful authentication, admin users are redirected to \texttt{/admin}, teachers to \texttt{/teacher} and students to \texttt{/student}.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/login.png}{%
+  \includegraphics[width=0.85\textwidth]{figures/login.png}%
+}{%
+  \figureplaceholder{Insert Login Page screenshot here}%
+}
+\caption{Login page of AssessIQ}
+\label{fig:login}
+\end{figure}
+
+\section{Functional Screenshots}
+
+\textbf{Admin dashboard} with teachers, students, assessments and pending approvals:
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/admin-dashboard.png}{%
+  \includegraphics[width=0.85\textwidth]{figures/admin-dashboard.png}%
+}{%
+  \figureplaceholder{Insert Admin Dashboard screenshot here}%
+}
+\caption{Admin dashboard showing organization overview and pending teacher approvals}
+\label{fig:admin-dashboard}
+\end{figure}
+
+\textbf{Teacher question bank} with search and difficulty filters:
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/question-bank.png}{%
+  \includegraphics[width=0.85\textwidth]{figures/question-bank.png}%
+}{%
+  \figureplaceholder{Insert Teacher Question Bank screenshot here}%
+}
+\caption{Teacher question bank with search and difficulty filters}
+\label{fig:question-bank}
+\end{figure}
+
+\textbf{Create assessment and manage assessment pages:}
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/create-assessment.png}{%
+  \includegraphics[width=0.85\textwidth]{figures/create-assessment.png}%
+}{%
+  \figureplaceholder{Insert Create/Manage Assessment screenshot here}%
+}
+\caption{Create and manage assessment page}
+\label{fig:create-assessment}
+\end{figure}
+
+\textbf{Teacher analytics} with summary cards and score charts:
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/teacher-analytics.png}{%
+  \includegraphics[width=0.85\textwidth]{figures/teacher-analytics.png}%
+}{%
+  \figureplaceholder{Insert Teacher Analytics screenshot here}%
+}
+\caption{Teacher analytics with summary cards and score charts}
+\label{fig:teacher-analytics}
+\end{figure}
+
+\textbf{Student dashboard} showing available quizzes and examination history:
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/student-dashboard.png}{%
+  \includegraphics[width=0.85\textwidth]{figures/student-dashboard.png}%
+}{%
+  \figureplaceholder{Insert Student Dashboard screenshot here}%
+}
+\caption{Student dashboard showing available quizzes and examination history}
+\label{fig:student-dashboard}
+\end{figure}
+
+\textbf{Exam page} with timer, difficulty badge and shuffled options:
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/exam-page.png}{%
+  \includegraphics[width=0.85\textwidth]{figures/exam-page.png}%
+}{%
+  \figureplaceholder{Insert Exam Page screenshot here}%
+}
+\caption{Exam page with timer, difficulty badge and shuffled options}
+\label{fig:exam-page}
+\end{figure}
+
+\textbf{Result page} with score summary and correct/wrong answer review:
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/result-page.png}{%
+  \includegraphics[width=0.85\textwidth]{figures/result-page.png}%
+}{%
+  \figureplaceholder{Insert Result Page screenshot here}%
+}
+\caption{Result page with score summary and correct/wrong answer review}
+\label{fig:result-page}
+\end{figure}
+
+\section{Input and Output Demonstrations}
+\begin{table}[H]
+\centering
+\caption{Input and output demonstrations}
+\label{tab:io}
+\begin{tabularx}{\textwidth}{|p{5.4cm}|X|}
+\hline
+\textbf{Input / Action} & \textbf{Output / Result} \\
+\hline
+Teacher publishes assessment & Assessment status becomes PUBLISHED and it becomes visible to students \\
+\hline
+Student answers correctly & System increases difficulty and delivers a harder undelivered question \\
+\hline
+Student answers wrongly & System decreases difficulty and delivers an easier undelivered question \\
+\hline
+Student submits or timer ends & Final score and detailed review are shown; retake is blocked \\
+\hline
+Admin approves teacher & Teacher account becomes APPROVED and login succeeds \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Error Handling Demonstrations}
+\begin{table}[H]
+\centering
+\caption{Error handling demonstrations}
+\label{tab:error-demo}
+\begin{tabularx}{\textwidth}{|p{5.4cm}|X|}
+\hline
+\textbf{Error Condition} & \textbf{Observed Behaviour} \\
+\hline
+Invalid credentials & Login fails with unauthorized message \\
+\hline
+Unapproved teacher login & Access denied until admin approval \\
+\hline
+Unauthorized page access & Role-protected route redirects/blocks user \\
+\hline
+Duplicate question attachment & Conflict response; question not attached again \\
+\hline
+Retake after submission & Start attempt rejected for already submitted assessment \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========================================================
+\chapter*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+
+AssessIQ successfully implements a complete online assessment workflow for academic and training organizations. The platform brings together authentication, role-based access, question bank management, assessment publishing, adaptive examinations, automatic scoring and detailed result review in one practical system.
+
+Through separate dashboards for admin, teacher and student users, the project demonstrates how a full-stack web application can support the complete assessment cycle. Teachers can create MCQ questions, prepare assessments and publish them for students. Students can attempt adaptive exams where the next question difficulty depends on previous answers. After submission, the system calculates scores automatically and presents a clear review of correct and incorrect responses.
+
+The admin module further strengthens the system by monitoring users, assessments and recent attempts, while also approving teacher registration requests. From a technical perspective, the project shows effective use of React for the frontend, Spring Boot for the backend, MySQL for persistent storage, JWT-based security and a layered backend design. Overall, AssessIQ meets the stated objectives and provides a usable foundation that can be extended in future work with features such as richer question types, improved analytics and additional proctoring support.
+
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+    \item Spring Boot Documentation. \url{https://docs.spring.io/spring-boot/}
+    \item React Documentation. \url{https://react.dev/}
+    \item MySQL Documentation. \url{https://dev.mysql.com/doc/}
+    \item JSON Web Token Introduction. \url{https://jwt.io/introduction}
+    \item Class notes and laboratory resources for UCS553: Enterprise Web Application
+\end{enumerate}
+
+\end{document}

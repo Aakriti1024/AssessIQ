@@ -1,0 +1,80 @@
+@startuml AssessIQ_Class
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+}
+
+class Organization {
+  Long id
+  String name
+  String slug
+}
+class User {
+  Long id
+  String fullName
+  String email
+  String passwordHash
+  Role role
+  ApprovalStatus approvalStatus
+  boolean isActive
+}
+class Question {
+  Long id
+  String questionText
+  Difficulty difficulty
+  int marks
+}
+class QuestionOption {
+  Long id
+  String optionText
+  boolean isCorrect
+}
+class Assessment {
+  Long id
+  String title
+  String description
+  int durationMinutes
+  int totalMarks
+  Status status
+}
+class AssessmentQuestion {
+  Long id
+  int questionOrder
+}
+class ExamAttempt {
+  Long id
+  Status status
+  Integer score
+  LocalDateTime startedAt
+  LocalDateTime submittedAt
+}
+class StudentAnswer {
+  Long id
+  LocalDateTime answeredAt
+}
+class AdaptiveQuestionDelivery {
+  Long id
+  int deliveryOrder
+  LocalDateTime deliveredAt
+  LocalDateTime answeredAt
+}
+
+Organization "1" o-- "0..*" User
+Organization "1" o-- "0..*" Question
+Organization "1" o-- "0..*" Assessment
+User "1" o-- "0..*" Question : creates
+User "1" o-- "0..*" Assessment : creates
+Question "1" o-- "1..*" QuestionOption
+Assessment "1" o-- "0..*" AssessmentQuestion
+Question "1" o-- "0..*" AssessmentQuestion
+User "1" o-- "0..*" ExamAttempt : student
+Assessment "1" o-- "0..*" ExamAttempt
+ExamAttempt "1" o-- "0..*" StudentAnswer
+ExamAttempt "1" o-- "0..*" AdaptiveQuestionDelivery
+Question "1" o-- "0..*" StudentAnswer
+QuestionOption "1" o-- "0..*" StudentAnswer
+Question "1" o-- "0..*" AdaptiveQuestionDelivery
+
+@enduml
